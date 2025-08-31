@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Interativo de Medicina - Patologia Gastrointestinal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Fundo mais suave */
+        }
+        .quiz-card {
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            transition: all 0.3s ease-in-out;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+            border: 2px solid transparent;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            border-color: #3b82f6; /* Azul no hover */
+        }
+        .explanation {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.5s ease-in-out, padding 0.5s ease-in-out;
+            padding: 0 1.5rem;
+        }
+        .explanation.show {
+            max-height: 500px; /* Altura suficiente para o conteúdo */
+            padding: 1rem 1.5rem;
+        }
+        .progress-bar-inner {
+            transition: width 0.5s ease-in-out;
+        }
+        /* Animação para surgimento dos elementos */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .fade-in {
+            animation: fadeIn 0.5s ease-in-out forwards;
+        }
+    </style>
+</head>
+<body class="text-gray-800">
+
+    <div id="quiz-container" class="min-h-screen w-full flex flex-col items-center justify-center p-4">
+        
+        <div class="quiz-card bg-white rounded-2xl w-full max-w-4xl mx-auto overflow-hidden">
+            <div id="quiz-header" class="p-6 border-b border-gray-200">
+                <h1 class="text-2xl md:text-3xl font-bold text-center text-gray-700">Quiz de Patologia Gastrointestinal</h1>
+                <p id="quiz-theme" class="text-center text-blue-600 font-semibold mt-2"></p>
+                <div class="w-full bg-gray-200 rounded-full h-2.5 mt-4">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full progress-bar-inner" style="width: 0%"></div>
+                </div>
+                <div class="flex justify-between text-sm font-medium text-gray-600 mt-2">
+                    <span id="question-counter"></span>
+                    <span id="score-counter">Pontuação: 0</span>
+                </div>
+            </div>
+
+            <div id="quiz-body" class="p-6 md:p-8">
+                <h2 id="question-text" class="text-lg font-semibold mb-6">Carregando pergunta...</h2>
+                <div id="options-container" class="space-y-4">
+                    <!-- Opções serão inseridas aqui -->
+                </div>
+            </div>
+            
+            <div id="quiz-footer" class="p-6 bg-gray-50 flex items-center justify-center border-t border-gray-200">
+                <button id="next-btn" class="hidden bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow-lg">Próxima Pergunta</button>
+            </div>
+        </div>
+
+        <div id="results-container" class="hidden text-center quiz-card bg-white rounded-2xl w-full max-w-2xl mx-auto p-8 fade-in">
+             <h2 class="text-3xl font-bold text-gray-800">Quiz Finalizado!</h2>
+             <p class="text-xl mt-4">Sua pontuação final é:</p>
+             <p id="final-score" class="text-6xl font-bold text-blue-600 my-6"></p>
+             <p id="final-message" class="text-gray-600 mb-8"></p>
+             <button id="restart-btn" class="bg-blue-600 text-white font-bold py-3 px-8 rounded-lg hover:bg-blue-700 transition-colors duration-300 shadow-lg">Refazer Quiz</button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizData = [
+            // Tema 1: DII - Fisiopatologia e Aspectos Gerais
+            {
+                theme: "Tema 1: DII - Fisiopatologia e Aspectos Gerais",
+                question: "1. Um paciente de 19 anos, branco, residente em um grande centro urbano, é diagnosticado com Doença Inflamatória Intestinal. Durante a anamnese, ele relata uma dieta rica em alimentos industrializados e conservantes. Com base na etiopatogenia da DII descrita, qual dos mecanismos abaixo melhor explica a interação desses fatores no desenvolvimento da doença?",
+                options: [
+                    { text: "A \"teoria da higiene\" sugere que a exposição a conservantes estimula uma resposta imune protetora, que é insuficiente em indivíduos geneticamente predispostos.", isCorrect: false, explanation: "Incorreto. A teoria da higiene postula o contrário: a falta de exposição a microrganismos na infância, e não a exposição a conservantes, predispõe a doenças autoimunes ao não 'treinar' o sistema imune adequadamente." },
+                    { text: "A disbiose intestinal é o fator iniciador exclusivo, causando uma resposta inflamatória secundária devido à produção de toxinas bacterianas que ativam diretamente os linfócitos Treg.", isCorrect: false, explanation: "Incorreto. A disbiose é um fator crucial, mas não exclusivo. A etiopatogenia da DII é multifatorial, envolvendo predisposição genética, fatores ambientais e uma resposta imune desregulada. Além disso, os linfócitos Treg (reguladores) estão reduzidos, não ativados." },
+                    { text: "Fatores como conservantes podem ter toxicidade direta sobre os enterócitos, aumentando a permeabilidade da mucosa e permitindo a passagem de antígenos luminais, o que desencadeia uma resposta imune inapropriada em um hospedeiro predisposto.", isCorrect: true, explanation: "Correto. Este mecanismo integra os fatores ambientais (dieta), a falha da barreira intestinal (aumento da permeabilidade por dano aos enterócitos) e a resposta imune subsequente em um hospedeiro predisposto, que é o modelo etiopatogênico aceito para a DII." },
+                    { text: "Polimorfismos genéticos, como os do gene IRGM, causam diretamente a degranulação de eosinófilos e neutrófilos, independentemente de fatores ambientais ou da microbiota.", isCorrect: false, explanation: "Incorreto. Polimorfismos genéticos são um fator de suscetibilidade, mas não causam a doença de forma independente. Eles necessitam da interação com gatilhos ambientais e a microbiota para que a resposta inflamatória seja desencadeada." }
+                ]
+            },
+            {
+                theme: "Tema 1: DII - Fisiopatologia e Aspectos Gerais",
+                question: "2. Na patogênese da DII, a resposta imune anormal da mucosa é um evento central. Qual das seguintes alternativas descreve corretamente a interação celular e de citocinas que perpetua o dano tecidual?",
+                options: [
+                    { text: "A resposta é predominantemente mediada por linfócitos T CD8+, que liberam grandes quantidades de IL-10 para conter a inflamação, resultando na formação de granulomas.", isCorrect: false, explanation: "Incorreto. A resposta na DII é principalmente mediada por linfócitos T CD4+, não CD8+. A IL-10 é uma citocina anti-inflamatória, mas sua produção é insuficiente para controlar o processo inflamatório intenso." },
+                    { text: "Há uma redução significativa da atividade dos linfócitos T CD4+ e macrófagos, com um aumento compensatório de plasmócitos produtores de IgA para proteger a mucosa.", isCorrect: false, explanation: "Incorreto. Ocorre o oposto: há um aumento na atividade e quantidade de linfócitos T CD4+ e macrófagos, que perpetuam a inflamação. Há também uma redução de linfócitos T reguladores (Treg)." },
+                    { text: "A ativação de linfócitos Th1 libera IFN-gama e TNF-alfa, ativando macrófagos, enquanto a via Th17, com IL-17, recruta neutrófilos que podem degranular e causar lesão tecidual.", isCorrect: true, explanation: "Correto. Esta alternativa descreve com precisão as principais vias imunológicas pró-inflamatórias ativadas na DII, que levam à ativação de macrófagos e ao recrutamento de neutrófilos, resultando em dano tecidual crônico." },
+                    { text: "A disbiose leva a uma ativação excessiva de receptores NOD, que por sua vez inibem a via dos inflamossomos, reduzindo a capacidade do sistema imune de eliminar patógenos.", isCorrect: false, explanation: "Incorreto. A ativação dos receptores NOD, em indivíduos predispostos, leva a um aumento, e não a uma inibição, da via dos inflamossomos, o que intensifica a resposta inflamatória e a lesão tecidual." }
+                ]
+            },
+            {
+                theme: "Tema 1: DII - Fisiopatologia e Aspectos Gerais",
+                question: "3. Um estudante de medicina está analisando a lâmina histológica do intestino de um paciente com DII e observa uma intensa infiltração de linfócitos T CD4+, macrófagos e neutrófilos nas criptas. A etiopatogenia dessa condição é multifatorial. Qual dos seguintes fatores genéticos está diretamente relacionado a uma falha no processamento de patógenos intracelulares, contribuindo para a disbiose e a inflamação crônica?",
+                options: [
+                    { text: "Polimorfismos em genes que codificam citocinas anti-inflamatórias, como TNF-alfa.", isCorrect: false, explanation: "Incorreto. O TNF-alfa é uma citocina pró-inflamatória, e não anti-inflamatória. Mutações relacionadas a ele geralmente aumentam a inflamação." },
+                    { text: "Mutações nos receptores NOD que diminuem a expressão dos inflamossomos, levando à tolerância imunológica.", isCorrect: false, explanation: "Incorreto. Na DII, as alterações nos genes NOD levam a uma resposta exacerbada do inflamossomo, e não à tolerância." },
+                    { text: "Alterações em genes relacionados à autofagia, como ATG16L1 e IRGM, que dificultam a eliminação de microrganismos internalizados.", isCorrect: true, explanation: "Correto. O documento cita especificamente os genes ATG16L1 e IRGM, relacionados à autofagia. A falha nesse processo impede a eliminação correta de patógenos intracelulares, contribuindo para a disbiose e a persistência do estímulo inflamatório." },
+                    { text: "Variações genéticas que aumentam a produção de células caliciformes, resultando em excesso de muco e proliferação bacteriana.", isCorrect: false, explanation: "Incorreto. Embora a camada de muco seja importante, as alterações genéticas mais estabelecidas na patogênese da DII estão relacionadas à resposta imune e à autofagia, e não primariamente à produção de muco." }
+                ]
+            },
+            {
+                theme: "Tema 1: DII - Fisiopatologia e Aspectos Gerais",
+                question: "4. A diferenciação morfológica entre o intestino delgado e o grosso é fundamental para entender a localização e as manifestações das DIIs. Qual das seguintes características é exclusiva do intestino grosso?",
+                options: [
+                    { text: "Presença de vilosidades longas e aspecto cerebriforme para maximizar a absorção de nutrientes.", isCorrect: false, explanation: "Incorreto. Esta é a descrição da morfologia do intestino delgado, cujas pregas e vilosidades aumentam a superfície para absorção de nutrientes." },
+                    { text: "Epitélio simples colunar absortivo com criptas profundas, ausência de vilosidades e abundância de células caliciformes.", isCorrect: true, explanation: "Correto. O intestino grosso não possui vilosidades; sua superfície é plana com criptas profundas e é rico em células caliciformes para lubrificação e formação do bolo fecal, sendo sua principal função a absorção de água." },
+                    { text: "Inflamação invariavelmente transmural quando acometido por uma doença inflamatória.", isCorrect: false, explanation: "Incorreto. A inflamação transmural é uma característica da Doença de Crohn, não uma característica inerente ao intestino grosso. Na Retocolite Ulcerativa, a inflamação no intestino grosso é tipicamente superficial." },
+                    { text: "Muscular da mucosa, submucosa, muscular própria e serosa como camadas constituintes de sua parede.", isCorrect: false, explanation: "Incorreto. Esta estrutura de quatro camadas é comum a grande parte do trato gastrointestinal, incluindo tanto o intestino delgado quanto o grosso." }
+                ]
+            },
+            {
+                theme: "Tema 1: DII - Fisiopatologia e Aspectos Gerais",
+                question: "5. A perda da integridade da barreira intestinal é um evento chave na DII. Qual o principal mecanismo pelo qual as citocinas pró-inflamatórias contribuem para o aumento da permeabilidade da mucosa?",
+                options: [
+                    { text: "Estimulam a hiperplasia das células caliciformes, produzindo um muco espesso que impede a absorção de água.", isCorrect: false, explanation: "Incorreto. Embora a produção de muco possa estar alterada, o principal mecanismo para o aumento da permeabilidade é a quebra das junções entre as células epiteliais." },
+                    { text: "Induzem a apoptose de linfócitos T reguladores (Treg), diminuindo a vigilância imunológica no lúmen intestinal.", isCorrect: false, explanation: "Incorreto. A redução de Tregs contribui para a resposta imune desregulada, mas não é o mecanismo direto pelo qual a barreira física é rompida." },
+                    { text: "Causam a redução da adesão entre os enterócitos, facilitando a translocação de microrganismos do lúmen para a corrente sanguínea.", isCorrect: true, explanation: "Correto. O documento afirma que as citocinas pró-inflamatórias reduzem a adesão entre os enterócitos (afetando as 'tight junctions'), o que aumenta a permeabilidade e permite a passagem de antígenos, perpetuando o ciclo inflamatório." },
+                    { text: "Promovem a atrofia das vilosidades no intestino grosso, expondo a lâmina própria diretamente ao conteúdo luminal.", isCorrect: false, explanation: "Incorreto. O intestino grosso não possui vilosidades. A atrofia de vilosidades pode ocorrer no intestino delgado, mas o mecanismo principal de aumento de permeabilidade é a disfunção das junções intercelulares." }
+                ]
+            },
+            // Tema 2: Doença de Crohn
+            {
+                theme: "Tema 2: Doença de Crohn",
+                question: "1. Um homem de 25 anos apresenta dor abdominal crônica, diarreia não sanguinolenta e febre baixa. Uma colonoscopia revela úlceras lineares e áreas de mucosa de aparência normal entre as lesões, localizadas predominantemente no íleo terminal. A biópsia evidencia inflamação transmural e granulomas sem necrose caseosa. Qual dos seguintes achados macroscópicos é mais consistente com este diagnóstico?",
+                options: [
+                    { text: "Pseudopólipos inflamatórios e uma superfície mucosa continuamente friável e hemorrágica, iniciando-se no reto.", isCorrect: false, explanation: "Incorreto. Esta descrição (inflamação contínua a partir do reto, pseudopólipos) é clássica da Retocolite Ulcerativa." },
+                    { text: "Atrofia da mucosa com superfície lisa e perda completa das pregas em todo o cólon, caracterizando uma pancolite.", isCorrect: false, explanation: "Incorreto. Este achado, especialmente a natureza contínua e a atrofia, também é mais característico da Retocolite Ulcerativa de longa data." },
+                    { text: "Lesões salteadas com estreitamento do lúmen e um padrão de \"pedra em calçamento\" na mucosa acometida.", isCorrect: true, explanation: "Correto. O conjunto de achados - lesões segmentadas (salteadas), úlceras lineares que criam o aspecto de \"pedra em calçamento\", e o estreitamento do lúmen - é a marca registrada macroscópica da Doença de Crohn." },
+                    { text: "Múltiplas evaginações da mucosa e submucosa, principalmente no cólon sigmoide.", isCorrect: false, explanation: "Incorreto. Esta é a descrição da doença diverticular (diverticulose)." }
+                ]
+            },
+            {
+                theme: "Tema 2: Doença de Crohn",
+                question: "2. A natureza transmural da inflamação na Doença de Crohn é responsável por suas complicações mais características. Qual das seguintes complicações é uma consequência direta e específica dessa característica patológica?",
+                options: [
+                    { text: "Megacólon tóxico, devido à destruição do plexo mioentérico por citocinas liberadas na mucosa e submucosa.", isCorrect: false, explanation: "Incorreto. O megacólon tóxico, embora raro, é uma complicação mais associada à Retocolite Ulcerativa, onde a inflamação, mesmo que superficial, afeta a função neuromuscular." },
+                    { text: "Desenvolvimento de adenocarcinoma, estimulado pela displasia de baixo grau nas criptas superficiais.", isCorrect: false, explanation: "Incorreto. Embora o risco de câncer seja elevado na Doença de Crohn, o risco é ainda maior na Retocolite Ulcerativa. Além disso, não é a complicação mais específica da natureza transmural." },
+                    { text: "Formação de fístulas, como a enterovesical, devido ao processo inflamatório que perfura toda a parede intestinal e atinge órgãos adjacentes.", isCorrect: true, explanation: "Correto. A inflamação transmural (que atravessa todas as camadas) pode erodir a parede intestinal e criar um trajeto patológico (fístula) para outra estrutura, como a bexiga, a pele ou outra alça intestinal. Esta é uma complicação clássica e direta da profundidade da inflamação na D. de Crohn." },
+                    { text: "Hemorragia severa e diarreia mucossanguinolenta, resultantes de ulcerações difusas e superficiais.", isCorrect: false, explanation: "Incorreto. A hemorragia macroscópica e a diarreia mucossanguinolenta são manifestações mais proeminentes da Retocolite Ulcerativa, devido à sua inflamação difusa e friável da mucosa." }
+                ]
+            },
+             {
+                theme: "Tema 2: Doença de Crohn",
+                question: "3. Durante uma laparotomia em um paciente com Doença de Crohn, o cirurgião observa que o mesentério adjacente a um segmento do íleo inflamado parece espessado e gorduroso, \"envolvendo\" a alça intestinal. Como esse fenômeno, conhecido como \"gordura rastejante\" ou *creeping fat*, é explicado?",
+                options: [
+                    { text: "É um processo de cicatrização fibrótica que ocorre após a remissão da inflamação transmural.", isCorrect: false, explanation: "Incorreto. A fibrose ocorre na parede intestinal, levando à estenose, mas a \"gordura rastejante\" é um processo que envolve o tecido adiposo mesentérico." },
+                    { text: "Trata-se de uma resposta à má absorção de gorduras, com deposição ectópica de lipídios na serosa intestinal.", isCorrect: false, explanation: "Incorreto. Embora possa haver má absorção de gorduras, este não é o mecanismo que explica a hipertrofia e migração do tecido adiposo mesentérico." },
+                    { text: "Corresponde a uma hipertrofia dos adipócitos do mesentério, estimulada por fatores de crescimento liberados durante o processo inflamatório crônico.", isCorrect: true, explanation: "Correto. O documento descreve que fatores de crescimento liberados pela parede intestinal inflamada causam um aumento no tamanho (hipertrofia) dos adipócitos do mesentério, que se estendem e envolvem a área da lesão, servindo como um marcador macroscópico da doença." },
+                    { text: "É um acúmulo de pus e fibrina decorrente de microperfurações contidas pela parede do mesentério.", isCorrect: false, explanation: "Incorreto. Um acúmulo de pus seria um abscesso. A \"gordura rastejante\" é uma alteração crônica do próprio tecido adiposo, e não um exsudato inflamatório." }
+                ]
+            },
+            {
+                theme: "Tema 2: Doença de Crohn",
+                question: "4. Um paciente com Doença de Crohn de longa data, após um período de remissão induzido por tratamento, desenvolve um quadro de obstrução intestinal. Qual é a base fisiopatológica para esta complicação tardia?",
+                options: [
+                    { text: "Formação de múltiplos pseudopólipos que crescem e obstruem mecanicamente o lúmen.", isCorrect: false, explanation: "Incorreto. Pseudopólipos são característicos da Retocolite Ulcerativa e raramente causam obstrução significativa." },
+                    { text: "O processo de cicatrização da inflamação transmural envolve deposição de tecido conjuntivo fibroso, que ao contrair-se, causa estenose do lúmen.", isCorrect: true, explanation: "Correto. A cicatrização da lesão transmural profunda na Doença de Crohn leva à fibrose. Com o tempo, esse tecido fibroso se contrai, resultando em um estreitamento rígido (estenose) do lúmen intestinal, que é a principal causa de obstrução nesta doença." },
+                    { text: "Displasia epitelial crônica que evolui para um carcinoma anelar estenosante.", isCorrect: false, explanation: "Incorreto. Embora o câncer seja uma complicação possível, a estenose por fibrose cicatricial é uma causa muito mais comum e característica de obstrução na Doença de Crohn." },
+                    { text: "Perda do peristaltismo devido à destruição do plexo mioentérico, levando a um íleo paralítico funcional.", isCorrect: false, explanation: "Incorreto. A perda do peristaltismo funcional está mais associada ao megacólon tóxico, uma complicação da RCU. A obstrução na D. de Crohn é tipicamente mecânica, devido à estenose fibrótica." }
+                ]
+            },
+            {
+                theme: "Tema 2: Doença de Crohn",
+                question: "5. Qual achado microscópico é considerado patognomônico da Doença de Crohn, embora não esteja presente em todos os casos?",
+                options: [
+                    { text: "Microabscessos de cripta com intensa infiltração de neutrófilos.", isCorrect: false, explanation: "Incorreto. Microabscessos de cripta indicam atividade da doença, mas podem ser encontrados tanto na Doença de Crohn quanto na Retocolite Ulcerativa." },
+                    { text: "Distorção da arquitetura das criptas com redução de células caliciformes.", isCorrect: false, explanation: "Incorreto. Estas são alterações crônicas mais proeminentes e difusas na Retocolite Ulcerativa." },
+                    { text: "Granulomas sem necrose caseosa central.", isCorrect: true, explanation: "Correto. O granuloma não caseoso é o achado histológico mais específico (patognomônico) da Doença de Crohn. Sua ausência não exclui o diagnóstico, pois está presente em apenas uma parcela dos casos (cerca de 35% segundo o texto)." },
+                    { text: "Infiltrado inflamatório limitado estritamente à mucosa e submucosa.", isCorrect: false, explanation: "Incorreto. Esta é a definição da profundidade da inflamação na Retocolite Ulcerativa. A Doença de Crohn caracteriza-se pela inflamação transmural." }
+                ]
+            },
+            // Tema 3: Retocolite Ulcerativa (RCU)
+            {
+                theme: "Tema 3: Retocolite Ulcerativa (RCU)",
+                question: "1. Uma mulher de 30 anos queixa-se de múltiplos episódios diários de diarreia mucossanguinolenta, dor abdominal em cólica no quadrante inferior esquerdo e tenesmo. A colonoscopia revela um padrão de inflamação contínua e difusa, com início no reto e que se estende até o cólon descendente. A mucosa está friável, edemaciada e com múltiplas ulcerações superficiais. Qual achado adicional seria mais esperado nesta paciente?",
+                options: [
+                    { text: "Presença de fístulas perianais.", isCorrect: false, explanation: "Incorreto. Fístulas são complicações da inflamação transmural, sendo, portanto, características da Doença de Crohn." },
+                    { text: "Lesões salteadas no íleo terminal e ceco.", isCorrect: false, explanation: "Incorreto. Lesões salteadas (segmentadas) e o acometimento do íleo terminal são típicos da Doença de Crohn. A RCU tem acometimento contínuo e restrito ao cólon." },
+                    { text: "Formação de pseudopólipos, que representam áreas de mucosa intacta circundadas por ulcerações.", isCorrect: true, explanation: "Correto. Em meio à ulceração difusa da RCU, áreas de mucosa remanescente ou regenerativa podem se projetar, formando os pseudopólipos, um achado macroscópico característico." },
+                    { text: "Evidência de inflamação transmural na biópsia da parede colônica.", isCorrect: false, explanation: "Incorreto. A inflamação na RCU é caracteristicamente limitada à mucosa e submucosa, não sendo transmural." }
+                ]
+            },
+            {
+                theme: "Tema 3: Retocolite Ulcerativa (RCU)",
+                question: "2. A Retocolite Ulcerativa se distingue da Doença de Crohn por várias características. Qual das seguintes afirmações descreve uma característica exclusiva e definidora da RCU?",
+                options: [
+                    { text: "Acometimento potencial de qualquer parte do trato gastrointestinal, da boca ao ânus.", isCorrect: false, explanation: "Incorreto. Esta é a definição da distribuição da Doença de Crohn." },
+                    { text: "Processo inflamatório que, na grande maioria dos casos, se limita à mucosa e submucosa.", isCorrect: true, explanation: "Correto. A profundidade da inflamação é um diferencial chave: superficial na RCU (mucosa e submucosa) e profunda na Doença de Crohn (transmural)." },
+                    { text: "Presença de granulomas não caseosos como achado histológico frequente.", isCorrect: false, explanation: "Incorreto. Granulomas são patognomônicos da Doença de Crohn." },
+                    { text: "Sintomas extraintestinais como uveíte, poliartrite migratória e espondilite anquilosante.", isCorrect: false, explanation: "Incorreto. Manifestações extraintestinais podem ocorrer em ambas as doenças, não sendo uma característica exclusiva da RCU." }
+                ]
+            },
+            {
+                theme: "Tema 3: Retocolite Ulcerativa (RCU)",
+                question: "3. Um paciente com diagnóstico de pancolite ulcerativa de longa data (acometimento de todo o cólon) é internado com febre alta, distensão abdominal severa e sinais de toxemia. Uma radiografia abdominal simples mostra dilatação significativa do cólon transverso. Qual é a complicação mais provável e seu mecanismo subjacente?",
+                options: [
+                    { text: "Estenose fibrótica, causada pela contração do colágeno cicatricial na camada muscular.", isCorrect: false, explanation: "Incorreto. Estenose fibrótica é uma complicação típica da Doença de Crohn. O quadro descrito é de dilatação, não de estreitamento." },
+                    { text: "Perfuração livre por úlcera profunda, levando a uma peritonite fecal.", isCorrect: false, explanation: "Incorreto. Embora a perfuração seja o maior risco do megacólon, o quadro clínico descrito (dilatação e toxemia) define a condição primária como megacólon tóxico." },
+                    { text: "Megacólon tóxico, resultante da liberação de citocinas que destroem o plexo mioentérico, causando paralisia e dilatação do cólon.", isCorrect: true, explanation: "Correto. O cenário é clássico para megacólon tóxico, uma emergência médica. A inflamação severa libera substâncias tóxicas que paralisam a musculatura do cólon através da lesão do plexo nervoso mioentérico, levando à dilatação aguda e risco de perfuração." },
+                    { text: "Abscesso pericólico, formado pela contenção de uma microperfuração pelo mesentério.", isCorrect: false, explanation: "Incorreto. Abscesso é uma complicação mais comum na Doença de Crohn. A dilatação generalizada do cólon não é característica de um abscesso localizado." }
+                ]
+            },
+            {
+                theme: "Tema 3: Retocolite Ulcerativa (RCU)",
+                question: "4. Durante o seguimento endoscópico de um paciente com RCU, o patologista relata na biópsia \"distorção das criptas e displasia\". Qual é a principal implicação clínica deste achado?",
+                options: [
+                    { text: "Indica que a doença está em fase de remissão, com regeneração atípica do epitélio.", isCorrect: false, explanation: "Incorreto. A displasia não é um sinal de remissão; pelo contrário, é uma alteração preocupante que surge no contexto de inflamação crônica." },
+                    { text: "Sugere um risco aumentado para o desenvolvimento de carcinoma do intestino grosso.", isCorrect: true, explanation: "Correto. A inflamação crônica da RCU pode levar a alterações celulares pré-malignas, conhecidas como displasia. A detecção de displasia é o principal marcador de risco para o desenvolvimento de adenocarcinoma e orienta a vigilância ou o tratamento cirúrgico." },
+                    { text: "Confirma a presença de microabscessos de cripta, caracterizando doença ativa.", isCorrect: false, explanation: "Incorreto. Displasia e microabscessos são achados distintos. Microabscessos indicam inflamação aguda ativa, enquanto a displasia é uma alteração crônica no epitélio." },
+                    { text: "É um achado inespecífico, também comumente encontrado na Doença de Crohn.", isCorrect: false, explanation: "Incorreto. Embora o risco de câncer também exista na D. de Crohn, a sequência inflamação-displasia-carcinoma é mais bem estabelecida e uma preocupação clínica mais central na vigilância da RCU." }
+                ]
+            },
+            {
+                theme: "Tema 3: Retocolite Ulcerativa (RCU)",
+                question: "5. Qual dos seguintes sintomas ou condições é mais característico da Retocolite Ulcerativa em comparação com a Doença de Crohn?",
+                options: [
+                    { text: "Má absorção de vitamina B12 e gorduras.", isCorrect: false, explanation: "Incorreto. A má absorção de vitamina B12 e gorduras ocorre quando o íleo terminal (local de absorção desses nutrientes) está acometido, o que é típico da Doença de Crohn." },
+                    { text: "Diarreia mucossanguinolenta como manifestação predominante.", isCorrect: true, explanation: "Correto. Devido à inflamação ser difusa, superficial e sempre envolver o reto, a RCU classicamente se apresenta com diarreia contendo muco e sangue visível, além de tenesmo. É a sua marca clínica." },
+                    { text: "Formação de fístulas enterocutâneas.", isCorrect: false, explanation: "Incorreto. Fístulas são complicações da inflamação transmural e, portanto, características da Doença de Crohn." },
+                    { text: "Dor abdominal intensa localizada no quadrante inferior direito, simulando apendicite.", isCorrect: false, explanation: "Incorreto. Essa localização da dor é sugestiva de inflamação no íleo terminal (ileíte), um acometimento comum na Doença de Crohn, mas não na RCU." }
+                ]
+            },
+            // Tema 4: Apendicite
+            {
+                theme: "Tema 4: Apendicite",
+                question: "1. Um jovem de 22 anos chega ao pronto-socorro com dor abdominal que começou na região periumbilical e migrou para o quadrante inferior direito nas últimas 12 horas. Apresenta febre de 38,2°C, náuseas e leucocitose. Qual é o evento patogênico inicial mais comum que desencadeia este quadro?",
+                options: [
+                    { text: "Hiperplasia do tecido linfoide secundária a uma infecção viral sistêmica.", isCorrect: false, explanation: "Incorreto. Embora a hiperplasia linfoide possa ser uma causa de obstrução, a causa mais comum em adultos jovens é um fecalito." },
+                    { text: "Obstrução do lúmen apendicular, frequentemente por um fecalito.", isCorrect: true, explanation: "Correto. A patogênese da apendicite aguda quase invariavelmente começa com a obstrução do seu lúmen. A obstrução impede a drenagem do muco, aumenta a pressão interna e leva à proliferação bacteriana, desencadeando a cascata inflamatória." },
+                    { text: "Isquemia primária da artéria apendicular devido a um tromboembolismo.", isCorrect: false, explanation: "Incorreto. A isquemia na apendicite é secundária ao aumento da pressão intraluminal e ao edema da parede, não um evento primário." },
+                    { text: "Crescimento bacteriano exagerado de E. coli na ausência de obstrução.", isCorrect: false, explanation: "Incorreto. O crescimento bacteriano é uma consequência da obstrução e da estase, não o evento inicial." }
+                ]
+            },
+            {
+                theme: "Tema 4: Apendicite",
+                question: "2. A progressão da apendicite aguda ocorre em fases distintas. Em um paciente cuja cirurgia revela um apêndice com parede muito espessada, endurecida e coberta por uma camada de fibrina e exsudato purulento na serosa, qual fase da doença está sendo observada?",
+                options: [
+                    { text: "Fase edematosa.", isCorrect: false, explanation: "Incorreto. A fase edematosa é a inicial, caracterizada por edema e hiperemia, sem o exsudato purulento e o espessamento intenso." },
+                    { text: "Fase flegmonosa.", isCorrect: true, explanation: "Correto. A fase flegmonosa (ou supurativa) é caracterizada pela inflamação purulenta difusa em toda a parede, tornando-a espessada, e pela presença de exsudato fibrinopurulento na superfície serosa, como descrito." },
+                    { text: "Fase isquêmica/necrosante.", isCorrect: false, explanation: "Incorreto. Na fase isquêmica, o apêndice teria uma aparência escurecida, violácea ou enegrecida devido à necrose, além de ser mais friável." },
+                    { text: "Fase perfurativa.", isCorrect: false, explanation: "Incorreto. A fase perfurativa implicaria uma solução de continuidade (ruptura) na parede do apêndice, com extravasamento de pus." }
+                ]
+            },
+            {
+                theme: "Tema 4: Apendicite",
+                question: "3. Durante a fase isquêmica da apendicite, a dor do paciente torna-se mais intensa e contínua, com febre alta e sinais de toxemia. Qual é o principal evento fisiopatológico que caracteriza esta fase e eleva drasticamente o risco de perfuração?",
+                options: [
+                    { text: "O acúmulo de muco no lúmen causa apenas a distensão da parede, estimulando as fibras nervosas viscerais.", isCorrect: false, explanation: "Incorreto. Este é o mecanismo da dor inicial, difusa, na fase edematosa. Na fase isquêmica, o processo é muito mais avançado." },
+                    { text: "A infiltração de neutrófilos na submucosa leva à liberação de citocinas que causam a febre.", isCorrect: false, explanation: "Incorreto. A infiltração de neutrófilos ocorre desde as fases iniciais. O evento chave da fase isquêmica é a falha na perfusão sanguínea." },
+                    { text: "O aumento da pressão intraluminal e o edema da parede comprometem a circulação sanguínea, levando à necrose do tecido.", isCorrect: true, explanation: "Correto. O ciclo de obstrução-inflamação-edema atinge um ponto em que a pressão dentro da parede do apêndice supera a pressão de perfusão arterial, resultando em isquemia e morte celular (necrose). O tecido necrótico perde sua integridade e se torna propenso à perfuração." },
+                    { text: "A inflamação atinge a serosa e o peritônio parietal, causando dor localizada, mas sem comprometer a viabilidade do tecido.", isCorrect: false, explanation: "Incorreto. O contato com o peritônio parietal causa a localização da dor, mas na fase isquêmica, a viabilidade do tecido já está severamente comprometida." }
+                ]
+            },
+            {
+                theme: "Tema 4: Apendicite",
+                question: "4. A apendicite perfurada é uma emergência cirúrgica com complicações graves. O que se espera encontrar, macroscopicamente e histologicamente, na fase perfurativa?",
+                options: [
+                    { text: "Apêndice levemente aumentado e avermelhado, com infiltrado inflamatório discreto.", isCorrect: false, explanation: "Incorreto. Esta é a descrição da fase edematosa inicial." },
+                    { text: "Ruptura da parede apendicular, com presença de pus livre na cavidade abdominal e intensa destruição tecidual ao microscópio.", isCorrect: true, explanation: "Correto. A definição da fase perfurativa é a ruptura da parede do apêndice, com extravasamento de seu conteúdo séptico para a cavidade peritoneal. Macroscopicamente, há pus livre e destruição do órgão. Histologicamente, há necrose transmural e descontinuidade da parede." },
+                    { text: "Parede escurecida e friável, com necrose das camadas musculares, mas ainda sem ruptura visível.", isCorrect: false, explanation: "Incorreto. Esta é a descrição da fase isquêmica ou necrosante, que precede a perfuração." },
+                    { text: "Deposição de fibrina na serosa, com infiltrado neutrofílico em todas as camadas, mantendo a integridade da parede.", isCorrect: false, explanation: "Incorreto. Esta é a descrição da fase flegmonosa." }
+                ]
+            },
+            {
+                theme: "Tema 4: Apendicite",
+                question: "5. Com base nos dados epidemiológicos fornecidos, qual perfil de paciente apresenta a maior probabilidade de ser diagnosticado com apendicite aguda?",
+                options: [
+                    { text: "Uma mulher de 65 anos com histórico de cálculos biliares.", isCorrect: false, explanation: "Incorreto. A incidência de apendicite diminui significativamente em idades mais avançadas." },
+                    { text: "Um homem de 20 anos.", isCorrect: true, explanation: "Correto. O documento afirma que o pico de incidência é aos 20 anos, a faixa etária principal é de 10 a 30 anos, e a proporção é de 3 homens para 2 mulheres. Este perfil se encaixa perfeitamente nos dados de maior risco." },
+                    { text: "Uma criança de 5 anos com histórico de parasitoses intestinais.", isCorrect: false, explanation: "Incorreto. Embora a apendicite possa ocorrer em crianças, o pico de incidência é na adolescência e início da vida adulta." },
+                    { text: "Uma mulher de 45 anos obesa e com dieta pobre em fibras.", isCorrect: false, explanation: "Incorreto. Esses fatores de risco estão mais associados à doença diverticular do que à apendicite aguda. A idade também está fora do pico de incidência." }
+                ]
+            },
+            // Tema 5: Doença Diverticular do Cólon
+            {
+                theme: "Tema 5: Doença Diverticular do Cólon",
+                question: "1. Um paciente de 68 anos, assintomático, realiza uma colonoscopia de rotina que revela a presença de múltiplas bolsas protuberantes na parede do cólon sigmoide. O laudo descreve protrusões da mucosa e submucosa através da camada muscular. Qual é o termo correto para descrever este achado?",
+                options: [
+                    { text: "Diverticulite aguda.", isCorrect: false, explanation: "Incorreto. Diverticulite implica em inflamação e sintomas (dor, febre), o que não é o caso do paciente, que está assintomático." },
+                    { text: "Pseudodivertículos, caracterizando um quadro de diverticulose.", isCorrect: true, explanation: "Correto. A presença de divertículos assintomáticos é chamada de diverticulose. Como eles são herniações da mucosa e submucosa através da muscular, e não de todas as camadas da parede, são tecnicamente chamados de pseudodivertículos (ou divertículos falsos)." },
+                    { text: "Doença de Crohn com formação de fístulas cegas.", isCorrect: false, explanation: "Incorreto. As lesões na Doença de Crohn são inflamatórias (úlceras, estenoses) e não se apresentam como bolsas protuberantes múltiplas e não inflamadas." },
+                    { text: "Neoplasia polipoide do cólon.", isCorrect: false, explanation: "Incorreto. Pólipos são crescimentos de tecido para dentro do lúmen, enquanto divertículos são bolsas que se projetam para fora da parede." }
+                ]
+            },
+            {
+                theme: "Tema 5: Doença Diverticular do Cólon",
+                question: "2. A patogênese da diverticulose colônica é multifatorial. Qual das alternativas abaixo descreve corretamente a combinação de fatores que leva à formação dos divertículos?",
+                options: [
+                    { text: "Uma dieta rica em fibras que aumenta a pressão intraluminal e enfraquece a parede muscular.", isCorrect: false, explanation: "Incorreto. Uma dieta rica em fibras é um fator de proteção, pois torna as fezes mais volumosas e macias, diminuindo a pressão intraluminal necessária para a propulsão." },
+                    { text: "Fraqueza focal da parede intestinal, especialmente nos pontos de penetração dos vasos sanguíneos, associada a um aumento da pressão intraluminal.", isCorrect: true, explanation: "Correto. Esta é a explicação clássica: a combinação de pontos de menor resistência na parede muscular (onde os vasos sanguíneos penetram) com um aumento crônico da pressão dentro do cólon (geralmente por uma dieta pobre em fibras) força a herniação da mucosa e submucosa." },
+                    { text: "Inflamação crônica da mucosa que leva à formação de tecido de granulação e herniação da parede.", isCorrect: false, explanation: "Incorreto. A inflamação (diverticulite) é uma complicação da diverticulose, e não sua causa. A formação de divertículos não é um processo primariamente inflamatório." },
+                    { text: "Infecção bacteriana primária que destrói as fibras musculares lisas, permitindo a protrusão da mucosa.", isCorrect: false, explanation: "Incorreto. A fraqueza da parede muscular é um processo crônico, estrutural e relacionado à idade, não uma destruição aguda por infecção." }
+                ]
+            },
+            {
+                theme: "Tema 5: Doença Diverticular do Cólon",
+                question: "3. Um homem de 72 anos, com histórico de diverticulose, apresenta-se no serviço de emergência com dor intensa no quadrante inferior esquerdo, febre e leucocitose. Uma tomografia computadorizada revela inflamação dos divertículos e um abscesso de 5 cm contido no mesentério. Segundo a classificação de Hinchey, em que estágio se encontra esta complicação?",
+                options: [
+                    { text: "Estágio I (Abscesso pericólico localizado).", isCorrect: false, explanation: "Incorreto. O Estágio I se refere a um abscesso pequeno e confinado à parede do cólon (pericólico)." },
+                    { text: "Estágio II (Abscesso mesentérico largo ou pélvico).", isCorrect: true, explanation: "Correto. Um abscesso que se estende para além da parede imediata do cólon, formando uma coleção maior no mesentério, na pelve ou retroperitônio, é classificado como Hinchey II." },
+                    { text: "Estágio III (Perfuração livre com peritonite purulenta).", isCorrect: false, explanation: "Incorreto. O Estágio III implica em uma perfuração livre, com pus espalhado pela cavidade abdominal, mas sem contaminação fecal grosseira." },
+                    { text: "Estágio IV (Peritonite fecal).", isCorrect: false, explanation: "Incorreto. O Estágio IV é o mais grave, com perfuração livre e extravasamento de fezes para a cavidade abdominal, causando peritonite fecal." }
+                ]
+            },
+            {
+                theme: "Tema 5: Doença Diverticular do Cólon",
+                question: "4. A localização mais comum dos divertículos do cólon é uma característica epidemiológica importante. Em qual segmento do cólon eles são encontrados em aproximadamente 95% dos casos?",
+                options: [
+                    { text: "Ceco e cólon ascendente.", isCorrect: false, explanation: "Incorreto. Divertículos no cólon direito são menos comuns, embora possam ocorrer, especialmente em populações asiáticas." },
+                    { text: "Cólon transverso.", isCorrect: false, explanation: "Incorreto. Esta não é a localização predominante." },
+                    { text: "Cólon sigmoide.", isCorrect: true, explanation: "Correto. O documento especifica que 95% dos casos ocorrem no cólon sigmoide. Isso se deve ao fato de ser o segmento mais estreito do cólon, onde, pela lei de Laplace, a pressão intraluminal é maior para um mesmo esforço propulsivo." },
+                    { text: "Reto.", isCorrect: false, explanation: "Incorreto. O reto é poupado da doença diverticular devido à sua estrutura muscular diferente, com a camada longitudinal formando uma bainha contínua (e não as tênias colônicas)." }
+                ]
+            },
+            {
+                theme: "Tema 5: Doença Diverticular do Cólon",
+                question: "5. Um paciente é diagnosticado com diverticulite. O que diferencia fundamentalmente a diverticulite da diverticulose?",
+                options: [
+                    { text: "A diverticulose envolve apenas a mucosa, enquanto a diverticulite é uma protrusão transmural.", isCorrect: false, explanation: "Incorreto. A estrutura do divertículo (protrusão de mucosa e submucosa) é a mesma em ambas as condições. A diferença não é estrutural." },
+                    { text: "A diverticulose é a simples presença dos divertículos, geralmente assintomática, enquanto a diverticulite é a inflamação ou infecção dessas bolsas.", isCorrect: true, explanation: "Correto. Esta é a definição exata. Diverticulose é a condição anatômica (ter os divertículos). Diverticulite é a complicação inflamatória/infecciosa dessa condição, que cursa com sintomas." },
+                    { text: "A diverticulose ocorre no cólon direito, e a diverticulite, no cólon esquerdo.", isCorrect: false, explanation: "Incorreto. Ambas ocorrem predominantemente no mesmo local (cólon esquerdo). A diverticulite é a inflamação de um divertículo pré-existente." },
+                    { text: "A diverticulose é uma condição congênita, e a diverticulite é uma forma adquirida.", isCorrect: false, explanation: "Incorreto. A diverticulose do cólon é uma condição adquirida, relacionada à idade e a fatores de estilo de vida. A diverticulite é uma complicação dessa condição adquirida." }
+                ]
+            }
+        ];
+        
+        const quizContainer = document.getElementById('quiz-container');
+        const resultsContainer = document.getElementById('results-container');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const nextBtn = document.getElementById('next-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const questionCounter = document.getElementById('question-counter');
+        const scoreCounter = document.getElementById('score-counter');
+        const quizTheme = document.getElementById('quiz-theme');
+        const finalScore = document.getElementById('final-score');
+        const finalMessage = document.getElementById('final-message');
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsContainer.classList.add('hidden');
+            quizContainer.querySelector('.quiz-card').classList.remove('hidden');
+            nextBtn.classList.add('hidden');
+            scoreCounter.textContent = `Pontuação: 0`;
+            loadQuestion();
+        }
+
+        function loadQuestion() {
+            // Limpa o conteúdo anterior
+            optionsContainer.innerHTML = '';
+            nextBtn.classList.add('hidden');
+
+            const currentQuestion = quizData[currentQuestionIndex];
+            
+            // Adiciona animação à pergunta
+            questionText.classList.remove('fade-in');
+            void questionText.offsetWidth; // Trigger reflow
+            questionText.classList.add('fade-in');
+            questionText.textContent = currentQuestion.question;
+
+            quizTheme.textContent = currentQuestion.theme;
+            
+            currentQuestion.options.forEach((option, index) => {
+                const buttonContainer = document.createElement('div');
+                buttonContainer.classList.add('fade-in');
+                buttonContainer.style.animationDelay = `${index * 100}ms`;
+
+                const button = document.createElement('button');
+                button.innerHTML = `<span class="font-bold mr-2">${String.fromCharCode(65 + index)}.</span> ${option.text}`;
+                button.classList.add('option-btn', 'w-full', 'text-left', 'p-4', 'rounded-lg', 'bg-gray-100', 'hover:bg-blue-100', 'focus:outline-none', 'focus:ring-2', 'focus:ring-blue-400');
+                button.onclick = () => selectOption(button, option.isCorrect);
+                
+                const explanation = document.createElement('div');
+                explanation.id = `explanation-${index}`;
+                explanation.classList.add('explanation', 'rounded-b-lg', 'text-sm');
+                explanation.innerHTML = `<p class="font-semibold">${option.isCorrect ? 'Correto.' : 'Incorreto.'}</p><p>${option.explanation}</p>`;
+
+                buttonContainer.appendChild(button);
+                buttonContainer.appendChild(explanation);
+                optionsContainer.appendChild(buttonContainer);
+            });
+
+            updateProgress();
+        }
+
+        function selectOption(selectedButton, isCorrect) {
+            const allButtons = optionsContainer.querySelectorAll('button');
+            allButtons.forEach(btn => {
+                btn.disabled = true; // Desabilita todos os botões
+                btn.classList.remove('hover:bg-blue-100');
+            });
+            
+            if (isCorrect) {
+                score++;
+                selectedButton.classList.remove('bg-gray-100');
+                selectedButton.classList.add('bg-green-200', 'border-green-500');
+            } else {
+                selectedButton.classList.remove('bg-gray-100');
+                selectedButton.classList.add('bg-red-200', 'border-red-500');
+            }
+
+            // Mostra todas as explicações
+            quizData[currentQuestionIndex].options.forEach((option, index) => {
+                const explanationDiv = document.getElementById(`explanation-${index}`);
+                const button = allButtons[index];
+                
+                explanationDiv.classList.add('show');
+
+                if (option.isCorrect) {
+                    explanationDiv.classList.add('bg-green-100', 'text-green-800');
+                    if (button !== selectedButton) {
+                       button.classList.add('bg-green-200', 'border-green-500');
+                    }
+                } else {
+                    explanationDiv.classList.add('bg-red-100', 'text-red-800');
+                }
+            });
+
+            scoreCounter.textContent = `Pontuação: ${score}`;
+            nextBtn.classList.remove('hidden');
+        }
+
+        function updateProgress() {
+            const progressPercentage = ((currentQuestionIndex) / quizData.length) * 100;
+            progressBar.style.width = `${progressPercentage}%`;
+            questionCounter.textContent = `Questão ${currentQuestionIndex + 1} de ${quizData.length}`;
+        }
+
+        function showResults() {
+            quizContainer.querySelector('.quiz-card').classList.add('hidden');
+            resultsContainer.classList.remove('hidden');
+            
+            const percentage = Math.round((score / quizData.length) * 100);
+            finalScore.textContent = `${percentage}%`;
+            
+            let message = '';
+            if (percentage >= 90) {
+                message = 'Excelente! Você demonstrou um conhecimento profundo sobre o assunto.';
+            } else if (percentage >= 70) {
+                message = 'Muito bom! Você tem um ótimo entendimento da matéria.';
+            } else if (percentage >= 50) {
+                message = 'Bom esforço. Continue estudando os detalhes para aprimorar seu conhecimento.';
+            } else {
+                message = 'Não desanime. Use este quiz como uma ferramenta de aprendizado e revise os temas.';
+            }
+            finalMessage.textContent = message;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizData.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        restartBtn.addEventListener('click', startQuiz);
+
+        // Inicia o quiz
+        startQuiz();
+    </script>
+</body>
+</html>
